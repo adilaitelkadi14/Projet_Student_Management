@@ -1,0 +1,4 @@
+\frametitle{Étape 5: arrêter proprement}
+\begin{lstlisting}[style=commandstyle]
+docker compose down
+  \end{lstlisting}

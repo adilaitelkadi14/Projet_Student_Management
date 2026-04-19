@@ -1,0 +1,169 @@
+\documentclass[aspectratio=169]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codeframe}{RGB}{220,220,220}
+
+\lstdefinestyle{commandstyle}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  showstringspaces=false
+}
+
+\title{Starter Jakarta EE avec Docker et VS Code}
+\subtitle{Lab pas à pas}
+\author{Elmahdi ERRAJI}
+\institute{École Supérieure de Technologie d'Essaouira\\Université Cadi Ayyad}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Objectif du lab}
+  \begin{itemize}
+    \item Créer un environnement de travail identique sur Windows, macOS et Linux.
+    \item Supprimer l'installation locale de Java, Maven et WildFly.
+    \item Utiliser uniquement Docker, VS Code et l'extension Dev Containers.
+    \item Déployer une petite application Jakarta EE avec un seul endpoint servlet.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Résultat attendu}
+  \begin{itemize}
+    \item Un conteneur de développement avec JDK 21 et Maven.
+    \item Un conteneur WildFly séparé pour l'exécution.
+    \item Une application WAR générée dans \texttt{target/ROOT.war}.
+    \item Une réponse HTTP simple sur \texttt{GET /api/hello}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Architecture}
+  \begin{itemize}
+    \item Le dossier du projet est monté dans \texttt{/workspace} dans le conteneur de dev.
+    \item Le cache Maven est conservé dans un volume nommé.
+    \item WildFly expose le port \texttt{8080} vers la machine hôte.
+    \item Le WAR \texttt{ROOT.war} est déposé dans le répertoire \texttt{deployments}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Prérequis}
+  \begin{itemize}
+    \item Installer Docker Desktop ou Docker Engine.
+    \item Installer Visual Studio Code.
+    \item Installer l'extension Dev Containers.
+    \item Ouvrir le dossier du lab dans VS Code.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Étape 1: ouvrir dans le conteneur}
+  \begin{enumerate}
+    \item Ouvrir le projet dans VS Code.
+    \item Lancer \textit{Dev Containers: Reopen in Container}.
+    \item Attendre le démarrage du conteneur de développement et de WildFly.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Étape 2: construire le projet}
+  \begin{itemize}
+    \item La compilation se fait dans le conteneur de dev.
+    \item Maven produit un fichier WAR prêt à être déployé.
+  \end{itemize}
+
+  \vspace{0.5em}
+  \begin{lstlisting}[style=commandstyle]
+mvn clean package
+  \end{lstlisting}
+\end{frame}
+
+\begin{frame}{Ce que fait Maven}
+  \begin{itemize}
+    \item Compile la classe \texttt{HelloResource}.
+    \item Assemble un \texttt{ROOT.war}.
+    \item Place le bean descriptor dans \texttt{WEB-INF}.
+    \item Prépare l'application pour le déploiement dans WildFly.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Étape 3: démarrer les conteneurs}
+  \begin{itemize}
+    \item Le conteneur WildFly lit le dossier \texttt{target}.
+    \item Le port 8080 est publié sur la machine hôte.
+  \end{itemize}
+
+  \vspace{0.5em}
+  \begin{lstlisting}[style=commandstyle]
+docker compose up -d
+  \end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Étape 4: tester l'application}
+  \begin{itemize}
+    \item L'URL exposée par la servlet est \texttt{/api/hello}.
+    \item Le retour attendu est un texte brut.
+  \end{itemize}
+
+  \vspace{0.5em}
+  \begin{lstlisting}[style=commandstyle]
+curl http://localhost:8080/api/hello
+  \end{lstlisting}
+
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Réponse attendue: \texttt{Hello from Jakarta EE}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Comprendre le servlet}
+  \begin{itemize}
+    \item \texttt{@WebServlet("/api/hello")} déclare la route.
+    \item \texttt{doGet()} répond aux requêtes HTTP GET.
+    \item Le type MIME est \texttt{text/plain}.
+    \item Le code reste très court pour se concentrer sur le workflow Docker + Jakarta EE.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Cas d'erreur: 404}
+  \begin{itemize}
+    \item Si \texttt{curl} retourne 404, vérifier que \texttt{ROOT.war} est bien déployé.
+    \item Regarder les logs de WildFly pour confirmer le démarrage du déploiement.
+    \item Vérifier que le conteneur WildFly peut écrire dans le répertoire de déploiement.
+    \item Dans ce lab, un mauvais volume ou un problème de permission peut empêcher le scan.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Étape 5: arrêter proprement}
+  \begin{lstlisting}[style=commandstyle]
+docker compose down
+  \end{lstlisting}
+\end{frame}
+
+\begin{frame}{Résumé}
+  \begin{itemize}
+    \item VS Code gère le poste de travail de l'étudiant.
+    \item Docker fournit la reproductibilité.
+    \item Maven construit l'application.
+    \item WildFly exécute le servlet Jakarta EE.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \centering
+  \Large Questions ?
+\end{frame}
+
+\end{document}
