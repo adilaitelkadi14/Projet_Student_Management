@@ -17,12 +17,29 @@
   </properties>
 
   <dependencies>
+    <!-- Jakarta EE — fourni par Tomcat, NE PAS inclure dans le .war -->
     <dependency>
       <groupId>jakarta.platform</groupId>
       <artifactId>jakarta.jakartaee-web-api</artifactId>
       <version>${jakartaee.version}</version>
       <scope>provided</scope>
     </dependency>
+
+    <!--> — MySQL JDBC Driver — DOIT être dans le .war -->
+    <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <version>8.3.0</version>
+      <!-- PAS de <scope>provided</scope> ici ! -->
+    </dependency>
+
+    <!-- ✅ AJOUT — JSTL pour les tags dans les JSP -->
+    <dependency>
+      <groupId>org.glassfish.web</groupId>
+      <artifactId>jakarta.servlet.jsp.jstl</artifactId>
+      <version>3.0.1</version>
+    </dependency>
+
   </dependencies>
 
   <build>

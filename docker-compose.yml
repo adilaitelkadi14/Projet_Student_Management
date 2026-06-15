@@ -17,6 +17,8 @@ services:
     volumes:
       - ./target:/opt/jboss/wildfly/standalone/deployments
     command: ["/opt/jboss/wildfly/bin/standalone.sh", "-b", "0.0.0.0"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # ← Linux uniquement, pas besoin sur Windows/Mac
 
 volumes:
   maven-cache:
